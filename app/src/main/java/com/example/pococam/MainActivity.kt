@@ -23,6 +23,7 @@ import android.view.TextureView
 import android.view.View
 import android.view.ViewGroup
 import android.widget.SeekBar
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.camera2.interop.Camera2CameraControl
@@ -207,7 +208,11 @@ class MainActivity : AppCompatActivity() {
             )
             setupGestures()
             observeZoom()
+            val hasFlash = camera?.cameraInfo?.hasFlashUnit() == true
+            if (!hasFlash) torchOn = false
             camera?.cameraControl?.enableTorch(torchOn)
+            binding.btnFlash.visibility = if (hasFlash) View.VISIBLE else View.GONE
+            updateFlashIcon()
         } catch (e: Exception) {
             if (videoQualityIndex == 0) {
                 // 4K tidak didukung bersama preview + foto: kembali ke FHD.
@@ -248,14 +253,25 @@ class MainActivity : AppCompatActivity() {
         if (!hasFlash) return
         torchOn = !torchOn
         camera?.cameraControl?.enableTorch(torchOn)
-        binding.btnFlash.setText(if (torchOn) R.string.flash_on else R.string.flash_off)
+        updateFlashIcon()
+    }
+
+    private fun updateFlashIcon() {
+        binding.btnFlash.setImageResource(if (torchOn) R.drawable.ic_flash_on else R.drawable.ic_flash_off)
+        binding.btnFlash.imageTintList = ContextCompat.getColorStateList(
+            this, if (torchOn) R.color.accent else R.color.white
+        )
     }
 
     private fun setMode(video: Boolean) {
         if (activeRecording != null) return
         videoMode = video
-        binding.btnModePhoto.alpha = if (video) 0.5f else 1f
-        binding.btnModeVideo.alpha = if (video) 1f else 0.5f
+        binding.btnModePhoto.setTextColor(
+            ContextCompat.getColor(this, if (video) R.color.white_dim else R.color.accent)
+        )
+        binding.btnModeVideo.setTextColor(
+            ContextCompat.getColor(this, if (video) R.color.accent else R.color.white_dim)
+        )
         binding.btnShutter.backgroundTintList = ContextCompat.getColorStateList(
             this, if (video) R.color.record_red else R.color.white
         )
@@ -302,6 +318,7 @@ class MainActivity : AppCompatActivity() {
         binding.btnPro.setOnClickListener {
             val show = binding.proPanel.visibility != View.VISIBLE
             binding.proPanel.visibility = if (show) View.VISIBLE else View.GONE
+            styleChip(binding.btnPro, show)
         }
     }
 
@@ -312,6 +329,18 @@ class MainActivity : AppCompatActivity() {
         binding.btnGrid.text = "Grid: ${if (gridOn) "ON" else "OFF"}"
         binding.btnLevel.text = "Level: ${if (levelOn) "ON" else "OFF"}"
         binding.btnQuality.text = "Video: ${VIDEO_QUALITY_LABELS[videoQualityIndex]}"
+
+        styleChip(binding.btnFilter, look != Look.NATURAL)
+        styleChip(binding.btnFrame, frameOn)
+        styleChip(binding.btnTimer, timerSeconds > 0)
+        styleChip(binding.btnGrid, gridOn)
+        styleChip(binding.btnLevel, levelOn)
+        styleChip(binding.btnQuality, videoQualityIndex == 0)
+    }
+
+    /** Chip aktif berwarna aksen kuning, nonaktif putih. */
+    private fun styleChip(view: TextView, active: Boolean) {
+        view.setTextColor(ContextCompat.getColor(this, if (active) R.color.accent else R.color.white))
     }
 
     private fun applyPreviewFilter() {
@@ -382,6 +411,7 @@ class MainActivity : AppCompatActivity() {
         binding.btnManual.setOnClickListener {
             manualOn = !manualOn
             binding.btnManual.text = "Manual: ${if (manualOn) "ON" else "OFF"}"
+            styleChip(binding.btnManual, manualOn)
             binding.seekIso.isEnabled = manualOn && isoRange != null
             binding.seekShutter.isEnabled = manualOn && shutterRange != null
             if (manualOn) syncManualSeekbars()
@@ -391,6 +421,7 @@ class MainActivity : AppCompatActivity() {
         binding.btnWb.setOnClickListener {
             wbIndex = (wbIndex + 1) % WB_MODES.size
             binding.btnWb.text = "WB: ${WB_MODES[wbIndex].first}"
+            styleChip(binding.btnWb, wbIndex != 0)
             applyProOptions()
         }
     }
@@ -732,15 +763,11 @@ class MainActivity : AppCompatActivity() {
         activeRecording = pending.start(ContextCompat.getMainExecutor(this)) { event ->
             when (event) {
                 is VideoRecordEvent.Start -> {
-                    binding.btnShutter.backgroundTintList =
-                        ContextCompat.getColorStateList(this, R.color.white)
-                    binding.btnShutter.alpha = 0.8f
+                    binding.btnShutter.animate().scaleX(0.55f).scaleY(0.55f).setDuration(150).start()
                 }
                 is VideoRecordEvent.Finalize -> {
                     activeRecording = null
-                    binding.btnShutter.alpha = 1f
-                    binding.btnShutter.backgroundTintList =
-                        ContextCompat.getColorStateList(this, R.color.record_red)
+                    binding.btnShutter.animate().scaleX(1f).scaleY(1f).setDuration(150).start()
                     if (event.hasError()) {
                         Toast.makeText(this, R.string.video_failed, Toast.LENGTH_SHORT).show()
                     } else {
