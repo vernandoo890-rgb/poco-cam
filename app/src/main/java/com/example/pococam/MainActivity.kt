@@ -29,6 +29,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.camera2.interop.Camera2CameraControl
 import androidx.camera.camera2.interop.Camera2CameraInfo
 import androidx.camera.camera2.interop.CaptureRequestOptions
+import androidx.camera.core.AspectRatio
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.FocusMeteringAction
@@ -181,11 +182,12 @@ class MainActivity : AppCompatActivity() {
     private fun bindUseCases() {
         val provider = cameraProvider ?: return
 
-        val preview = Preview.Builder().build().also {
+        val preview = Preview.Builder().setTargetAspectRatio(AspectRatio.RATIO_4_3).build().also {
             it.setSurfaceProvider(binding.viewFinder.surfaceProvider)
         }
 
         imageCapture = ImageCapture.Builder()
+            .setTargetAspectRatio(AspectRatio.RATIO_4_3)
             .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
             .build()
 
