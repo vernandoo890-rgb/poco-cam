@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PocoCam</string>
+    <string name="mode_photo">FOTO</string>
+    <string name="mode_video">VIDEO</string>
+    <string name="flash_on">Senter: ON</string>
+    <string name="flash_off">Senter: OFF</string>
+    <string name="switch_camera">Balik</string>
+    <string name="permission_denied">Izin kamera diperlukan untuk memakai aplikasi ini.</string>
+    <string name="photo_saved">Foto tersimpan di Pictures/PocoCam</string>
+    <string name="photo_failed">Gagal menyimpan foto</string>
+    <string name="video_saved">Video tersimpan di Movies/PocoCam</string>
+    <string name="video_failed">Gagal merekam video</string>
+</resources>
