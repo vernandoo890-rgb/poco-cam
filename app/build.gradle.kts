@@ -16,4 +16,5 @@ dependencies {
     implementation("androidx.camera:camera-lifecycle:$v")
     implementation("androidx.camera:camera-video:$v")
     implementation("androidx.camera:camera-view:$v")
+    implementation("com.google.mlkit:segmentation-selfie:16.0.0-beta6")
 }
